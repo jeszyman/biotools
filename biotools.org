@@ -5104,9 +5104,11 @@ https://www.biostars.org/p/254848/#:~:text=%22The%20B%2DAllele%20Frequency%20is,
 - [[id:8c535c38-9310-4fd0-a8fe-c300639493da][ichorcna]]
 - [[id:21d876e8-8646-4773-91c1-c4385c3218c7][cfDNA copy number calling and CNA-based tumor fraction]]
 - The =cfdna-hap= pipeline (=~/repos/cfdna-hap=) measures copy-neutral LOH in cfDNA by [[id:8314a0aa-7174-4b28-8def-bb0aa4ad69cf][phased-haplotype contrast]] (career.org).
-- Statistical phasing with Beagle 5.5 against the 1000 Genomes panel depended on the depth of the genotype source. On NA12878 chr20, scored against 50,733 heterozygous SNPs phased with her parents, 1x phased none, 5x phased 7.6% with 4.8% switch errors, 10x phased 57% with 0.79%, and 36x phased 95% with 0.50% (=~/repos/cfdna-hap/results/phase-accuracy-na12878-chr20/values.json=).
+- Statistical [[id:cd6a6971-3fb5-47c6-90f8-0a6b3429d229][haplotype phasing]] with Beagle 5.5 [cite:@browning2021beagle] against the 1000 Genomes panel depended on the depth of the genotype source. On NA12878 chr20, scored against 50,733 heterozygous SNPs phased with her parents, 1x phased none, 5x phased 7.6% with 4.8% switch errors, 10x phased 57% with 0.79%, and 36x phased 95% with 0.50% (=~/repos/cfdna-hap/results/phase-accuracy-na12878-chr20/values.json=).
 - MoChA (=bcftools +mocha=) with its README call filter made no call at 0.5% to 2% tumor fraction and one call at 5%, in mixtures of par0080 tumor DNA into her leukocyte and plasma DNA. Counting reads on the haplotype named by the tumor library detected tumor in 7 or 8 of 8 mixtures at 1% and above and in 5 of 8 at 0.5% (=~/repos/cfdna-hap/results/dilution-par0080/=).
 - MoChA typed the par0080 plasma arms as copy-neutral LOH in one run and as loss in the next, after the README site exclusions were added, which nearly doubled the cell fraction (1p 0.027 to 0.053, 11p 0.066 to 0.123). Its README sample filter also dropped the par0080 tumor library (ichorCNA purity 0.59).
+- [[id:a82cd7c1-45a1-47c2-b85b-4edd39f1392f][Haplotype-resolved cfDNA copy number and fragment features, version 1]] (cfdna-hap.org) is the plan that builds the =cfdna-hap= pipeline.
+- Mosaic copy-neutral LOH from [[id:eff48384-8296-468d-8290-0d002217fae6][clonal hematopoiesis]] gives the same plasma signal as tumor-derived copy-neutral LOH, and leukocyte DNA is the control for it.
 **** ctDNA burden by cfDNA degragation
 :PROPERTIES:
 :ID:       1c8be64c-2579-4e7b-95bf-578d9c38af3c
@@ -5180,6 +5182,18 @@ https://chatgpt.com/c/8648af42-5e94-4eb7-aa89-90712de0e095
 :ID:       439986eb-c927-4395-ad28-b86d6ead9d29
 :END:
 get tss as annotation https://www.biostars.org/p/68883/
+**** Haplotype phasing
+:PROPERTIES:
+:ID:       cd6a6971-3fb5-47c6-90f8-0a6b3429d229
+:END:
+
+Haplotype phasing estimates which alleles of a person's heterozygous genotypes sit on the same inherited chromosome. Genotypes from SNP arrays and sequencing are unphased, and phase is inferred statistically. Phased haplotypes are used for genotype imputation, compound heterozygote detection, association testing, identity-by-descent detection, local ancestry, and selection scans [cite:@browning2021beagle].
+
+- Beagle 5.2 phases with a Li and Stephens hidden Markov model over a fixed number of composite reference haplotypes, and its computation time scales linearly with sample size. Progressive phasing fixes the phase of confidently phased heterozygotes after each iteration. When more than 25% of the markers in a window are low frequency (all non-major alleles below 0.002), Beagle phases in two stages. High-frequency markers are phased first, and low-frequency heterozygotes are then phased by imputation onto that scaffold without an external reference panel [cite:@browning2021beagle].
+- Beagle 5.2 and SHAPEIT 4.2.1 at default settings had similar switch error rates (the share of heterozygotes phased wrongly relative to the preceding heterozygote, scored against trio-phased offspring) on UK Biobank SNP array data up to 485,301 samples and on TOPMed chromosome 20 sequence data up to 38,387 samples. On the sequence data Beagle was more than 20 times faster (23.0 times at 20,000 samples and 26.7 times at 38,387), and SHAPEIT could not phase 20,000 or more samples as whole chromosomes in 256 GB of memory [cite:@browning2021beagle].
+- The marker window (40 cM by default) sets Beagle's memory use. On the TOPMed data, a 5 cM window cut memory by 76% and increased computation time by 82% [cite:@browning2021beagle].
+- Phasing one person against a reference panel loses accuracy at low genotype depth. Beagle 5.5 against the 1000 Genomes panel phased 57% of NA12878's chr20 heterozygous SNPs with 0.79% switch errors at 10x and none at 1x ([[id:290d7be0-d47b-4055-9180-373ed6f3fce5][Copy-neutral loss of heterozygosity]]). [[id:8314a0aa-7174-4b28-8def-bb0aa4ad69cf][Phased-haplotype contrast in cfDNA]] (career.org) uses this phasing step on patient genotypes from leukocyte or pooled cfDNA.
+- [[id:0ed13553-980a-464e-8da2-e8716dd8ed04][Allele-specific methylation in plasma cfDNA]] (career.org) needs this phasing step to assign CpGs to haplotypes.
 **** Loss of heterozygosity
 :PROPERTIES:
 :ID:       6b382553-966b-4f3c-903d-3d683eaec937
