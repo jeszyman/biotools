@@ -4655,6 +4655,7 @@ Handling blood contamination of bulk solid-tissue specimens uses a two-pronged s
 - WES of cfDNA with TITAN or ABSOLUTE can serve as a gold standard for tumor fraction, but it is expensive and depends on adequate tumor DNA [cite:@ricklesyoung2024].
 - Assessment of circulating copy number variant detection for cancer screening: simulation and power calculation framework [cite:@molparia2017]
 - Detection of copy number alterations in cell-free tumor DNA from plasma [cite:@ostrup2017]
+- A copy-number tumor fraction depends on the copy state assigned to each segment, not only on its measured coverage shift. In a diploid tumor, an arm at log2 ratio −0.15 (coverage ratio 0.90) gives a tumor fraction of 0.20 if it is a one-copy loss, from p = 2(1 − 2^L), and 0.10 if it is a two-copy loss, from p = 1 − 2^L. ichorCNA makes that choice through its ploidy, normal-fraction, and maximum copy-number settings, so the same data give a different fraction when the settings change [cite:@adalsteinsson2017]. Worked cases and alternatives (arm-based fraction under a stated copy state, copy-number burden) are in the [[file:~/repos/cfdna-cna/docs/2026-12-03-tumor-fraction-alternatives.md][2026-12-03 tumor-fraction write-up]].
 ***** Disease applications
 :PROPERTIES:
 :ID:       68750ce3-8ed8-4529-884a-f2f8c8b9604f
