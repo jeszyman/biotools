@@ -4653,9 +4653,12 @@ Handling blood contamination of bulk solid-tissue specimens uses a two-pronged s
 - Shallow-WGS tumor fraction has four proposed uses, as a stand-alone prognostic assay, as tumor-fraction dynamics for treatment response, as a low-cost and low-input ctDNA quality check before targeted panel sequencing, and as a base for orthogonal ctDNA features such as homologous recombination deficiency, nucleosome positioning, and cancer-type-specific CNAs. Tumor-fraction quantification is part of commercial ctDNA assays including Guardant360, FoundationOne Liquid CDx, and cf-IMPACT, and the cf-IMPACT group tested shallow-WGS tumor fraction and fragment size for interpreting negative cfDNA results [cite:@ricklesyoung2024].
   - For treatment response, the 2026 ASCO ctDNA guideline recommends against fractional ctDNA measures, tumor fraction included, as a surrogate of disease burden for treatment decisions outside clinical trials or clinical research, having found no evidence of clinical utility (low evidence, strong) [cite:@lockwood2026ctdna]
 - WES of cfDNA with TITAN or ABSOLUTE can serve as a gold standard for tumor fraction, but it is expensive and depends on adequate tumor DNA [cite:@ricklesyoung2024].
+- Across a pancreatic cancer cohort and a breast cancer cohort sequenced at different facilities, purNPE tumor fractions agreed with ichorCNA (r = 0.81-0.84, mean absolute error 0.6-0.7 percentage points) and did not correlate with Fragle (r = -0.04, bias +4.4 points, 95% limits of agreement -5.2 to +14.0 points). The authors describe the comparison as a test of agreement between methods in a small number of cancer cases [cite:@volkov2026purnpe]
 - Assessment of circulating copy number variant detection for cancer screening: simulation and power calculation framework [cite:@molparia2017]
 - Detection of copy number alterations in cell-free tumor DNA from plasma [cite:@ostrup2017]
 - A copy-number tumor fraction depends on the copy state assigned to each segment, not only on its measured coverage shift. In a diploid tumor, an arm at log2 ratio −0.15 (coverage ratio 0.90) gives a tumor fraction of 0.20 if it is a one-copy loss, from p = 2(1 − 2^L), and 0.10 if it is a two-copy loss, from p = 1 − 2^L. ichorCNA makes that choice through its ploidy, normal-fraction, and maximum copy-number settings, so the same data give a different fraction when the settings change [cite:@adalsteinsson2017]. Worked cases and alternatives (arm-based fraction under a stated copy state, copy-number burden) are in the [[file:~/repos/cfdna-cna/docs/2026-12-03-tumor-fraction-alternatives.md][2026-12-03 tumor-fraction write-up]].
+- [[id:cc3e4b92-308d-4323-b18e-1cd07fd6bc32][Molecular assay validation]]
+- [[id:486b877d-c815-4de3-bc29-e9928cdbf270][Plasma tumor fraction above a prespecified threshold predicts worse survival in advanced cancers]]
 ***** Disease applications
 :PROPERTIES:
 :ID:       68750ce3-8ed8-4529-884a-f2f8c8b9604f
@@ -5219,6 +5222,7 @@ https://www.biostars.org/p/254848/#:~:text=%22The%20B%2DAllele%20Frequency%20is,
 - [[id:b9fb0af7-247a-4767-9408-e0385967bd00][Pan-cancer studies]]
 - [[id:79dfda7e-8b6d-45c7-88d5-804979155763][cfDNA methylation]]
 - [[id:49d00918-aa42-47ab-9232-c81cddbb5b56][ML prediction models in small-sample / rare disease settings]]
+- [[id:4ae48ff0-9799-47f6-80ac-7332e911a133][Tools and algorithms for cfDNA copy number and tumor fraction]]
 **** Make bwa index                                                :smk_rule:
 :PROPERTIES:
 :ID:       b33fa8d9-014a-4f8e-9f0d-e7bb6d72a48e
@@ -5736,6 +5740,7 @@ https://www.nature.com/articles/s41467-023-38407-7
 - [[id:21d876e8-8646-4773-91c1-c4385c3218c7][cfDNA copy number calling and CNA-based tumor fraction]]
 - [[id:8c535c38-9310-4fd0-a8fe-c300639493da][ichorcna]]
 - [[id:6d52cdb4-8611-4fd2-a96e-ecb56f30d758][Tissue deconvolution]]
+- [[id:4ae48ff0-9799-47f6-80ac-7332e911a133][Tools and algorithms for cfDNA copy number and tumor fraction]]
 **** cfDNA and ctDNA-specific visualizations
 :PROPERTIES:
 :ID:       314e4183-bcb9-4029-86c8-fd4654219a6c
@@ -5775,6 +5780,7 @@ https://www.nature.com/articles/s41467-023-38407-7
 - [[id:88bb39a7-f5ac-4994-adfe-496eb4483b9a][cfDNA applications in radiation oncology]]
 - [[id:e6a5aea2-099f-4fdd-8b7f-6abbb57f1bb0][Fragment size biology]]
 - [[id:61d07182-2526-484b-a889-b07cb9f0c8de][Fragment length window optimization (frag.org)]]
+- [[id:4ae48ff0-9799-47f6-80ac-7332e911a133][Tools and algorithms for cfDNA copy number and tumor fraction]]
 **** cfDNA ChIP-seq
 :PROPERTIES:
 :ID:       31ac8e3f-b37a-43ba-acb9-4964e37a42ae
@@ -6107,6 +6113,7 @@ Consolidated into [[id:359f3390-1e3c-43fe-93c4-4d0c6d8c87d9][Chromatin and nucle
 - In the same cohort, baseline and 3-month post-RT MRD status were independently prognostic for systemic-therapy-free survival (HR 2.75, p=0.0064; HR 4.42, p<0.0001) in multivariable Cox adjusted for clinical factors, with 25% of baseline MRD+ patients converting to MRD− at 3 months; ctDNA was prespecified exploratory and did not enter treatment decisions, establishing assay-class precedent for prognostic stratification in low-shedding solid tumors but leaving the cfDNA-modified treatment paradigm to future trials [cite:@tang2025mdt]
 - SARC032 STS ctDNA: tumor-informed personalized panels tracking median 46 somatic mutations per patient achieved 85% baseline detection in localized STS (n=106), a low-mutational-burden tumor type; demonstrates assay-class feasibility in rare heterogeneous tumors with limited mutation catalogs [cite:@subramanian2026sarc032]
 - SV breakpoint-based bespoke ctDNA panels (4-16 breakpoints/patient) achieved 97% baseline sensitivity in localized STS (n=32), outperforming the SNV-based approach in SARC032 (85% with median 46 variants/patient); SV tracking exploits the high SV prevalence in STS and may be particularly suited to tumors with low point-mutation burden but recurrent structural rearrangements [cite:@park2026sts]
+- informCNA applies the tumor-informed approach to copy number in shallow plasma WGS. Its reference is the copy-number profile of the patient's tumor or of an earlier high-fraction plasma sample, with tumor tissue sequenced at a median of 3.8x in its benchmark, and it detected ctDNA down to 0.32% tumor fraction in vitro [cite:@zhou2026informcna]
 - [[id:55b77210-fcb6-438d-a546-0c3605f6f5c4][Integrated hybrid capture and genome-wide- MAESTRO]]
 - [[id:261addc7-5307-4439-81d8-6298269fb51a][soft tissue sarcomas]]
 - [[id:313e7a81-daf8-4cd5-a806-2c3755977222][Minimal residual disease]]
@@ -6115,6 +6122,7 @@ Consolidated into [[id:359f3390-1e3c-43fe-93c4-4d0c6d8c87d9][Chromatin and nucle
 - [[id:67251de4-3c85-4ba5-b5e5-6efefcd8961d][WGS cfDNA methods]]
 - [[id:527f1037-c7c5-4024-943d-1068af6ddbd8][cfDNA and ctDNA on-treatment dynamics]]
 - [[id:cd9b6764-c96f-42f8-ba3f-eb9e166bd5e3][cfDNA and ctDNA clinical validation]]
+- [[id:9c9aff04-eb0b-4df6-8515-dacf4e71ba1f][Circulating tumor DNA detected after curative-intent treatment marks molecular residual disease and predicts recurrence months before imaging]]
 **** WGS cfDNA methods
 :PROPERTIES:
 :ID:       67251de4-3c85-4ba5-b5e5-6efefcd8961d
