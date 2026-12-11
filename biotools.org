@@ -9605,6 +9605,8 @@ A broader Scopus query for RT crossed with spatial transcriptomics returned 57 h
 
 These establish the template for RT-context spatial transcriptomics analyses but lack the dose-geometry dimension that defines SFRT biology.
 
+- Jagodinsky et al. 2024, Sci Transl Med [cite:@jagodinsky2024doseheterogeneity] ([[https://doi.org/10.1126/scitranslmed.adk0642][doi:10.1126/scitranslmed.adk0642]]) used Visium spatial transcriptomics on FFPE B78 melanoma sections 3 days after HDR brachytherapy. The dose gradient runs from ~20 Gy (catheter) to ~2 Gy (opposite tumor edge) within one section, with dose regions identified by distance from tattoo-ink-marked source position. H2-K1 expression decreased with distance from source; BayesSpace clusters deconvoluted into cell types showed macrophage enrichment near high dose and CD8 T cell enrichment in moderate-to-low dose. This is the closest published analog to spatial-rads peak/valley work: a dose-gradient design with spatial transcriptomics, but at macroscopic scale (millimeters, continuous gradient) rather than microscopic alternating peaks and valleys (~1 mm spacing). GEO: GSE234157 (Visium), GSE234159 (scRNA-seq).
+
 ***** Methodological implications for peak/valley spatial analysis
 :PROPERTIES:
 :ID:       f19fa437-96cc-44de-b084-513ce733f127
