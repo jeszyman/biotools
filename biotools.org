@@ -5874,6 +5874,9 @@ Sources: Nuttall et al. 2025 (Clin Epigenetics); De Abreu et al. 2025 (Epigeneti
 - LABS (linear amplification-based bisulfite sequencing) enables genome-wide 5mC profiling from sub-nanogram cfDNA input (down to 10 pg), preserving underrepresented tumor DNA fragments lost during exponential amplification; applied to 100 cfDNA samples (50 CRC, 16 PDAC, 34 healthy) with cancer-specific methylation patterns, CNA, and tissue-of-origin identification [cite:@cui2024labs]
 - [2026-09-09 Wed] Group moving toward Illumina 5-base over EM-seq; Taylor checking Daniels comparison data; pursuing free Illumina kits. ([[file:~/meetings/canpredict-weekly/2026-09-09-notes.md][canpredict-weekly 2026-09-09]])
 - Deep (80x) whole-genome cfDNA TAPS reads genome and methylome from one library: in symptomatic patients across cancer types it reached 94.9% sensitivity and 88.8% specificity, held 86% AUC in silico at 0.7% ctDNA fraction, and tracked tumor burden after treatment without matched tumor biopsies [cite:@vavoulis2025].
+- [[id:434f2b3a-cd86-4d1a-955d-b84e98005a71][cfDNA feature integration]]
+- [[id:d2ddd3bf-cb2d-4a2e-bbce-a85effa0b548][Long-read methylation analysis]]
+- [[id:75a5914d-23a5-4913-a52c-a7577bbff1d7][Oxford Nanopore]]
 ***** Tissue deconvolution
 :PROPERTIES:
 :ID:       6d52cdb4-8611-4fd2-a96e-ecb56f30d758
@@ -5925,6 +5928,7 @@ Sources: Nuttall et al. 2025 (Clin Epigenetics); De Abreu et al. 2025 (Epigeneti
 - ctDNA methylation markers for diagnosis and prognosis of hepatocellular carcinoma using cfDNA [cite:@xu2017a]
 - Review of liquid biopsy approaches (CTCs, ctDNA, EVs) for early cancer detection including methylation-based methods [cite:@heitzer2017]
 - Noninvasive cfDNA methylation test accurately diagnosed pulmonary nodules as malignant vs benign, reducing unnecessary invasive procedures [cite:@liang2021nodule]
+- In esophageal squamous cell carcinoma, a cfDNA methylation score built from 50 regions (40 hypomethylated and 10 hypermethylated, selected by WGBS in 150 patients and 150 controls) had an AUC of 0.90 in cross-validation, 0.89 in an external cohort, and 0.87 for intraepithelial neoplasia. Copy number events were found in 6% of patients with intraepithelial neoplasia and in 15% and 23% of patients with cancer in the two cohorts, and their incidence increased with stage and grade [cite:@liu2024escc]
 - Epigenetic instability index (EII): metric over 269 cancer-specific CpG island regions (discovered across n=2,084 methylation datasets) quantifying stochastic methylation variation rather than absolute methylation level; ML classifiers on cfDNA detected stage IA lung adenocarcinoma at ~81% sensitivity and early-stage breast cancer at ~68% sensitivity, both at 95% specificity, outperforming absolute-methylation approaches [cite:@thursby2026eii]
 - iMethyl: targeted bisulfite sequencing of 10 young LINE-1 probes (~2,000 genomic loci, >400k reads/sample) in cfDNA predicted ICB response in lung (n=167 cfDNA), breast (n=91 cfDNA), and ovarian cancer (n=74 tissue), outperforming TMB, neoantigen load, and PD-L1 expression [cite:@kim2023hypometh]
 - Hypomethylation at TE promoters in cfDNA discriminated ovarian malignancy from benign adnexal masses (AUC 0.970, accuracy 0.936 from top 25 differentially methylated TE promoters by LABS-seq 5mC; AUC 0.854 plasma / 0.893 serum from top 38 differentially hydroxymethylated TEs by 5hmC-Seal; n=522, preprint) [cite:@weigert2026ovarian]
@@ -5971,6 +5975,7 @@ Sources: Nuttall et al. 2025 (Clin Epigenetics); De Abreu et al. 2025 (Epigeneti
 - Nanopore sequencing of cfDNA detects cell-of-origin and cancer-specific methylation features, enabling simultaneous methylation and fragmentation analysis from long-read data [cite:@katsman2022cfdnananopore]
 - General computational framework for long-read methylation — signal calling, differential methylation between samples, and cell-type deconvolution — reviewed in [cite:@fu2025longread]; see [[id:d2ddd3bf-cb2d-4a2e-bbce-a85effa0b548][Long-read methylation analysis]] for the genome-wide tool landscape underlying this cfDNA application.
 - https://www.biorxiv.org/content/10.1101/2021.10.18.464684v1.full
+- [[id:75a5914d-23a5-4913-a52c-a7577bbff1d7][Oxford Nanopore]]
 - [[id:6d52cdb4-8611-4fd2-a96e-ecb56f30d758][Tissue deconvolution]]
 **** [[id:21d876e8-8646-4773-91c1-c4385c3218c7][cfDNA copy number calling]]
 **** cfDNA feature integration
@@ -5989,6 +5994,7 @@ Sources: Nuttall et al. 2025 (Clin Epigenetics); De Abreu et al. 2025 (Epigeneti
 - Proteus integrates 7 bp-resolution cfDNA signals (coverage, fragment ends, nucleosome positioning, fragment length ratios, diversity, entropy) with gene-level metadata and estimated tumor fraction via parallel CNN + beta-VAE architecture; semi-supervised training on in silico PDX/healthy donor admixtures enables tumor/background expression disentanglement without requiring per-sample matched tissue [cite:@patton2026triton]
 - Fragmentia-AI implicitly integrates fragment length, GC content, end-motif sequence, and broader sequence context via end-to-end transformer learning on BPE-tokenized cfDNA reads, bypassing explicit feature engineering; attention analysis confirms the model independently weights fragment termini (5' end-motif positions), fragment length (via token span), and GC composition, achieving cross-platform generalizability (panel-trained model retains AUC 0.839 on ULP-WGS and vice versa AUC 0.956) that explicit multi-feature pipelines have not demonstrated [cite:@xu2026fragmentia]
 - CANSCAN combines engineered multidimensional cfDNA features (fragmentation patterns, inferred methylation profiles, gene expression indicators) from a single low-coverage WGS library (~5x, PCR-free) through sequential DOC and TOO classifiers, achieving 87.4% pan-cancer sensitivity at 97.8% specificity across 13 tumor types (n=1,465 independent validation); this explicit multi-feature fusion from one assay contrasts with Fragmentia-AI's implicit learned integration and demonstrates that the WGS backbone enables computational feature expansion without re-sequencing [cite:@bao2025canscan]
+- EMMA (expanded multimodal analysis) combines three feature types from one cfDNA WGBS library (mean depth 9.51x) in a random forest for esophageal squamous cell carcinoma. The features are 50 differentially methylated regions, copy number in 153 recurrent regions, and the proportion of short fragments in 83 bins, and the model was trained on 150 patients and 150 matched controls. At over 95% specificity, EMMA raised sensitivity over the methylation score alone from 70% to 87% in an external cohort of 30 patients and from 50% to 62% in 50 patients with intraepithelial neoplasia. In the external cohort the AUC was 0.89 for methylation alone, 0.94 with copy number added, and 0.95 with all three, and the short-fragment model alone reached 0.54 [cite:@liu2024escc]
 - [[id:173e0331-9140-47d0-9e5e-ec91672ebdc3][cfDNA fragmentomics]]
 - [[id:47c4ed56-1dea-48dc-bb25-ddbb0a4cd359][cfDNA tissue of origin discovery]]
 - [[id:38c00ba1-299f-4a0d-959e-58845d12c712][Machine learning of whole genome sequencing data]]
@@ -5999,6 +6005,9 @@ Sources: Nuttall et al. 2025 (Clin Epigenetics); De Abreu et al. 2025 (Epigeneti
 - [[id:fb9de1ff-9a15-46e9-a042-924a8182b0b4][Screening and early cancer detection]]
 - [[id:cd9b6764-c96f-42f8-ba3f-eb9e166bd5e3][cfDNA and ctDNA clinical validation]]
 - [[id:67251de4-3c85-4ba5-b5e5-6efefcd8961d][WGS cfDNA methods]]
+- [[id:21d876e8-8646-4773-91c1-c4385c3218c7][cfDNA copy number calling and CNA-based tumor fraction]]
+- [[id:72952b5f-31a1-487c-a1e4-ad2cd8c6f238][Whole-genome methylation sequencing platforms for cfDNA]]
+- [[id:261880c8-4e5c-432f-bbf0-4233e4a6d232][Cancer detection markers]]
 - [[id:2914d2ac-27c0-49b4-9632-9cadd0629b63][Repeat element]]
 - [[id:6d52cdb4-8611-4fd2-a96e-ecb56f30d758][Tissue deconvolution]]
 - [[id:79dfda7e-8b6d-45c7-88d5-804979155763][cfDNA methylation]]
@@ -7278,6 +7287,16 @@ https://www.nature.com/articles/s41467-019-10332-8#Sec13
 :ID:       EC631BCD-1A9B-4B8B-877E-7861C27D948B
 :END:
 
+******* Oxford Nanopore
+:PROPERTIES:
+:ID:       75a5914d-23a5-4913-a52c-a7577bbff1d7
+:END:
+
+- MinION R9.4 sequencing of GM12878 (91.2 Gb, about 30x) gave a de novo human genome assembly from nanopore reads alone, with an NG50 of about 3 Mb. Adding 5x of ultra-long reads (N50 over 100 kb, up to 882 kb), made by loading the Rapid Kit with high molecular weight DNA, raised the NG50 to about 6.4 Mb. The median read identity was 84%. Reads from the Metrichor base-caller underrepresented A/T-rich homopolymer 5-mers and truncated homopolymer runs at about 5 bp, and the Scrappie base-caller removed the underrepresentation. The ultra-long reads spanned and phased the 4 Mb MHC locus, measured telomere repeat length, and closed gaps in GRCh38 [cite:@jain2018ultralong]
+- [[id:d2ddd3bf-cb2d-4a2e-bbce-a85effa0b548][Long-read methylation analysis]]
+- [[id:dda1c9d0-59b6-487d-8bdb-86423062cf22][cfDNA long read sequencing]]
+- [[id:72952b5f-31a1-487c-a1e4-ad2cd8c6f238][Whole-genome methylation sequencing platforms for cfDNA]]
+
 ******* Illumina
 :PROPERTIES:
 :ID:       D1A3EF94-7933-4854-99ED-C63DE8F7741D
@@ -8236,8 +8255,12 @@ Long-read single-molecule platforms (Oxford Nanopore, PacBio HiFi) call DNA meth
 - Related: [[id:dda1c9d0-59b6-487d-8bdb-86423062cf22][cfDNA long read sequencing]] — the plasma cfDNA application of long-read methylation.
 - Related: [[id:d9b52bbd-ec6a-4b9e-af4b-17f6efafdcf6][methylation sequencing]] — short-read / wet-lab methylation sequencing approaches.
 - Related: [[id:47c4ed56-1dea-48dc-bb25-ddbb0a4cd359][cfDNA tissue of origin discovery]] — cell-type deconvolution, the review's cell-type-diversity task.
+- [[id:75a5914d-23a5-4913-a52c-a7577bbff1d7][Oxford Nanopore]]
+- [[id:8ffda4e0-8a03-4fa3-aa0d-56c2e6a1dca4][Bisulfite sequencing]]
+- [[id:72952b5f-31a1-487c-a1e4-ad2cd8c6f238][Whole-genome methylation sequencing platforms for cfDNA]]
 - Computational analysis of long-read methylation spans four task categories: calling methylation signals from raw read data, contrasting methylation between samples, analysing cell-type diversity, and extracting additional genomic insights; tool landscape and future challenges reviewed in [cite:@fu2025longread].
 - Long-read data simultaneously measure epigenetic state (e.g. 5mC) and genomic variation on the same single molecule, avoiding the bisulfite-conversion step required by short-read methods [cite:@fu2025longread].
+- In about 30x MinION R9.4 sequencing of GM12878, CpG methylation frequencies on chromosome 20 correlated with published bisulfite sequencing at r = 0.895 for nanopolish and r = 0.779 for SignalAlign [cite:@jain2018ultralong]
 **** Beta vs M-value methylation metrics
 :PROPERTIES:
 :ID:       cffef7a0-1ba8-4bfe-a314-ec4bfed799f1
