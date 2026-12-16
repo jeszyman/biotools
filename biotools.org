@@ -4630,11 +4630,33 @@ Handling blood contamination of bulk solid-tissue specimens uses a two-pronged s
 - [[id:290d7be0-d47b-4055-9180-373ed6f3fce5][Copy-neutral loss of heterozygosity]]
 - [[id:afc0516f-d05e-4d9a-b063-d2b0a03e11b1][cfDNA quality control (QC)]]
 - [[id:7ddd858b-1b7d-45fe-a0ae-76ce10fe6b85][MPNST genetics and molecular biology]]
+- [[id:313e7a81-daf8-4cd5-a806-2c3755977222][Minimal residual disease]]
+- [[id:434f2b3a-cd86-4d1a-955d-b84e98005a71][cfDNA feature integration]]
+- [[id:261880c8-4e5c-432f-bbf0-4233e4a6d232][Cancer detection markers]]
 ***** Tools and algorithms
 :PROPERTIES:
 :ID:       4ae48ff0-9799-47f6-80ac-7332e911a133
 :END:
-- Fragle: DL-based ctDNA quantification from fragment length profiles ([[https://github.com/skandlab/FRAGLE][GitHub]]). 16 FC layers + SVM selector. AUC 0.96 vs ichorCNA 0.85. Works at 0.05x depth (~50s runtime, 20MB memory). Trained on 8 cancer types + healthy controls.
+
+- [[https://github.com/skandlab/FRAGLE][Fragle]] estimates ctDNA fraction from the cfDNA fragment length density with two 16-layer fully connected neural networks, one for low and one for high ctDNA, and a support vector machine that selects between them [cite:@zhu2025fragle]
+  - The discovery cohort was low-pass WGS from 325 cancer plasma samples (colon, breast, liver, and ovarian) and 101 healthy plasma samples [cite:@zhu2025fragle]
+  - In unseen cohorts, 82 CRC samples with detectable mutations were separated from 57 healthy samples with AUC 0.96, compared to 0.85 for ichorCNA [cite:@zhu2025fragle]
+  - The limit of detection was about 1%. Specificity in healthy samples was 86% at a 1% threshold and 95% at 3%, and Fragle detected 94% of in vitro CRC dilutions at 1-3% ctDNA, compared to 67% for ichorCNA [cite:@zhu2025fragle]
+  - Estimates from WGS down-sampled to 0.05x (500,000 fragments) agreed with the 1x estimates (r = 0.97), and a 1x sample ran in about 50 s on one processor [cite:@zhu2025fragle]
+  - On targeted panels, off-target reads agreed with low-pass WGS (r = 0.86-0.97 in four cohorts) and on-target reads overestimated ctDNA [cite:@zhu2025fragle]
+  - Fragle was developed and validated on WGS and targeted sequencing, and the authors state that its use on bisulfite data needs further study [cite:@zhu2025fragle]
+  - In archived plasma from 67 people with gallbladder cancer, gallstones, or no disease, and in three external hepatopancreatobiliary cohorts, Fragle and ichorCNA tumor fractions correlated only low to moderately and were not interchangeable; Fragle more often gave estimates above 1% in non-cancer samples, so a higher cutoff may be needed [cite:@daniels2026gallbladder]
+- [[https://github.com/hadasvolk/purnpe][purNPE]] estimates tumor fraction and tumor ploidy from a low-pass WGS copy-number profile by neural posterior estimation, a simulation-based Bayesian method that returns a posterior distribution with a credible interval for each sample [cite:@volkov2026purnpe]
+  - Training used no cancer plasma. A simulator generated tumor copy-number profiles, and a noise model learned from cancer-free cfDNA added the variability seen along the genome [cite:@volkov2026purnpe]
+  - In simulation, over 96% of true tumor fraction and ploidy values fell within their 95% credible intervals [cite:@volkov2026purnpe]
+  - In tumor copy-number profiles from the Genomic Data Commons mixed computationally into cancer-free control profiles, the AUC for 1% or more tumor fraction against controls was 0.76 (95% CI 0.75-0.77). From 900 blank and 900 low-level replicates, the limit of blank was 0.56% and the limit of detection was 1.16% by CLSI EP17-A2, and the authors state that these limits are not a prospective clinical validation [cite:@volkov2026purnpe]
+  - In 106 public pan-cancer plasma samples, purNPE correlated with the highest mutant allele fraction at r = 0.734 (mean absolute error 0.066), compared to 0.703 for ichorCNA, 0.670 for t-MAD, and 0.641 for Fragle [cite:@volkov2026purnpe]
+- informCNA estimates tumor fraction in a low-fraction plasma sample from shallow WGS by comparing its genome-wide binned copy-number profile with that of a high-fraction reference from the same patient, either tumor tissue or an earlier plasma sample, through a weighted least squares Similarity Score [cite:@zhou2026informcna]
+  - In 4,200 in silico cell-line mixtures, detection at 0.2% tumor fraction had AUC 0.67 (54% sensitivity at 80% specificity), and at 2% or higher it had 100% sensitivity and 100% specificity [cite:@zhou2026informcna]
+  - In two in vitro dilution series of breast cancer patients' plasma cfDNA in healthy donors' cfDNA (10% to 0.032%), analyzed blind to sample identity, informCNA detected ctDNA down to 0.32% and ichorCNA only above 3.2% [cite:@zhou2026informcna]
+  - In 30 serial plasma samples from three patients with stage IV breast cancer, informCNA detected ctDNA in all 18 samples with an integrated mutant allele fraction of 0.1% or more (about 0.2% tumor fraction) and in none below it. MRDetect-CNA, run without a matched buffy coat sample, detected 14 of 30, and 12 of 30 exceeded the 3% limit of ichorCNA [cite:@zhou2026informcna]
+  - In 177 plasma samples at about 1x from 18 patients with high-grade serous ovarian cancer, informCNA detected recurrence a median of 3.7 months before CA-125. It was earlier in 11 patients and at the same time in 3, and neither test detected relapse in 4 [cite:@zhou2026informcna]
+  - The method was tested only in advanced-stage patients, and the authors note that copy-number changes from clonal hematopoiesis may confound a plasma reference [cite:@zhou2026informcna]
 - Phase 2 tools: [[https://github.com/CenterForMedicalGeneticsGhent/WisecondorX][WisecondorX]] (Z-score CNA), [[https://github.com/lottaer/BayesCNA][BayesCNA]] (Bayesian changepoint for low-purity)
 - Copy number ANomaly Assessment and Recovery (CANARy)
   - https://aacrjournals-org.mclibrary.idm.oclc.org/cancerres/article/85/8_Supplement_1/4565/760975/Abstract-4565-CANARy-TF-an-improved-copy-number
@@ -4646,6 +4668,10 @@ Handling blood contamination of bulk solid-tissue specimens uses a two-pronged s
 - Feasibility of colorectal cancer diagnosis via circulating tumor DNA derived CNV detection: optimal read pre-processing for cfDNA CNV [cite:@molparia2018]
 - MSK augmented CNA-based tumor fraction estimation [cite:@tsui2021]
 - GISTIC2 applied to cfDNA CNA profiles from metastatic breast cancer [cite:@bujak2020] and leiomyosarcoma [cite:@hemming2019]
+- [[id:8c535c38-9310-4fd0-a8fe-c300639493da][ichorcna]]
+- [[id:38c00ba1-299f-4a0d-959e-58845d12c712][Machine learning of whole genome sequencing data]]
+- [[id:9c039277-94b1-46cf-81f2-dcedfd63e576][cfDNA fragment length-based methods]]
+- [[id:3f92c60b-c575-419a-95e3-344fd1d5ec0d][Tumor origin, tumor content, tumor fraction]]
 ***** Tumor fraction from CNA: uses and validation
 :PROPERTIES:
 :ID:       a162cfb1-e598-40ea-8beb-228f0b21fc64
@@ -4653,6 +4679,7 @@ Handling blood contamination of bulk solid-tissue specimens uses a two-pronged s
 - Shallow-WGS tumor fraction has four proposed uses, as a stand-alone prognostic assay, as tumor-fraction dynamics for treatment response, as a low-cost and low-input ctDNA quality check before targeted panel sequencing, and as a base for orthogonal ctDNA features such as homologous recombination deficiency, nucleosome positioning, and cancer-type-specific CNAs. Tumor-fraction quantification is part of commercial ctDNA assays including Guardant360, FoundationOne Liquid CDx, and cf-IMPACT, and the cf-IMPACT group tested shallow-WGS tumor fraction and fragment size for interpreting negative cfDNA results [cite:@ricklesyoung2024].
   - For treatment response, the 2026 ASCO ctDNA guideline recommends against fractional ctDNA measures, tumor fraction included, as a surrogate of disease burden for treatment decisions outside clinical trials or clinical research, having found no evidence of clinical utility (low evidence, strong) [cite:@lockwood2026ctdna]
 - WES of cfDNA with TITAN or ABSOLUTE can serve as a gold standard for tumor fraction, but it is expensive and depends on adequate tumor DNA [cite:@ricklesyoung2024].
+- In silico size selection of 90-150 bp fragments raised ichorCNA tumor fractions in non-cancer as well as cancer groups in all four cohorts tested (gallbladder, liver, pancreatic, and biliary tract cancer studies; Wilcoxon signed-rank) [cite:@daniels2026gallbladder]
 - Across a pancreatic cancer cohort and a breast cancer cohort sequenced at different facilities, purNPE tumor fractions agreed with ichorCNA (r = 0.81-0.84, mean absolute error 0.6-0.7 percentage points) and did not correlate with Fragle (r = -0.04, bias +4.4 points, 95% limits of agreement -5.2 to +14.0 points). The authors describe the comparison as a test of agreement between methods in a small number of cancer cases [cite:@volkov2026purnpe]
 - Assessment of circulating copy number variant detection for cancer screening: simulation and power calculation framework [cite:@molparia2017]
 - Detection of copy number alterations in cell-free tumor DNA from plasma [cite:@ostrup2017]
@@ -4669,10 +4696,12 @@ Handling blood contamination of bulk solid-tissue specimens uses a two-pronged s
 - Low-pass WGS of circulating cfDNA demonstrates dynamic changes in genomic copy number in squamous lung cancer clinical cohort (proprietary method) [cite:@chen2019cna]
 - Chromosome copy number variation in plasma detects early colorectal cancer: arm-level CNA by z-score [cite:@xu2018crc]
 - Arm-level z-scores on 1p, 1q, 8p, and 8q (GC-corrected 100 kb bin counts summed per arm, |z| > 3 against 32 healthy controls) detected at least one plasma CNA in 76/90 (84.4%) HCC patients, 8/36 (22.2%) patients with HBV cirrhosis, 3/67 (4.5%) HBV carriers without cirrhosis, and 0/32 healthy subjects. Two CNA-positive HBV patients were diagnosed with HCC 3-4 months after the draw. In 12 patients with sequenced tumor, plasma and tumor agreed on 30/48 arms (63%). Ten arms were altered in tumor only, mostly in patients with lower plasma tumor fraction, and 7 in plasma only. Tumor fraction from the deleted arm (or the amplified arm when none was deleted), F = |P_test - P_normal| / (ΔN/2 × P_normal) with a single-copy change assumed, had a median of 2.1% (IQR 1.2-3.8%) and a lower limit of 0.87% [cite:@jiang2015]
+- Gallbladder cancer: in 2-4x WGS of archived EDTA plasma with in silico 90-150 bp size selection, ichorCNA found recurrent CNAs matching tumor tissue (CDKN2B and RUNX1 loss; MYC, CDK12, and ERBB2 gain), CNAs in a third of stage 2 cases (3 of 43 cases were stage 2), and broad or focal ERBB2 or MET amplification in individual cases [cite:@daniels2026gallbladder]
 - Chromosomal instability score
   - cfDNA copy number variations in plasma from colorectal cancer patients [cite:@li2017a]
   - Plasma cell-free cancer genome chromosomal instability as biomarker for primary liver cancer [cite:@feng2020]
 - [[id:c66abd39-25fb-436a-8ee3-3623f99d9420][ctDNA fragment length shortening]]
+- [[id:47afb80f-7112-4c4b-aa19-3ec4d747f21f][cfDNA fragmentomics disease and clinical contexts]]
 ***** Reference                                                      :nohelm:
 :PROPERTIES:
 :ID:       7c740b72-3d5a-4b67-b468-1422dd79de8e
@@ -4739,6 +4768,7 @@ Handling blood contamination of bulk solid-tissue specimens uses a two-pronged s
 - High-resolution characterization of cfDNA end sequence signatures: non-random cleavage produces position-specific dinucleotide biases at fragment termini that correlate with nucleosome rotational positioning and nuclease cutting preferences [cite:@chandrananda2015]
 - End-motif tetramer z-scores in VTE, SLE, DM, and SSc plasma highly correlated with high-TF cancer (R=0.88 VTE, 0.76 DM, 0.72 SSc, 0.475 SLE; all P<0.00001); MDS significantly elevated in all four conditions, indicating that inflammatory/vascular-derived cfDNA carries similar end-motif biases as tumor-derived fragments [cite:@curtis2025fragsig]
 - In plasma WGS of 969 individuals, cfDNA fragment ends were enriched for CC and CG dinucleotides; ends carrying CG were enriched, and ends carrying CCG depleted, at methylated CpG positions [cite:@noe2024].
+- Across seven hepatopancreatobiliary cancer cfDNA datasets (gallbladder, liver, pancreatic, other biliary tract), 49 4-mer end motifs changed in the same direction against controls in at least six (Mann-Whitney, FDR < 0.05), and gallbladder tumors expressed less DNASE1L3 than matched normal adjacent tissue in three bulk RNA-seq datasets [cite:@daniels2026gallbladder]
 ***** Cancer detection methods
 :PROPERTIES:
 :ID:       90bf7e2c-aee9-4cb1-953f-9c7e1e25dab1
@@ -4855,12 +4885,14 @@ Handling blood contamination of bulk solid-tissue specimens uses a two-pronged s
 - Nucleosome footprinting in plasma cfDNA correlates with neoadjuvant chemotherapy response for breast cancer [cite:@ulz2021breast]
 - Germline TP53 mutation carriers without active cancer show cancer-like cfDNA fragmentation patterns, suggesting constitutional chromatin alterations from p53 loss affect nucleosome positioning and cfDNA fragment profiles prior to malignant transformation [cite:@wong2024lfs]
 - VTE, SLE, dermatomyositis, and scleroderma patients show cancer-resembling cfDNA fragmentation signatures (iwFAF, FLR, end-motif z-scores all significantly elevated vs controls); signatures correlate with inflammatory markers in blood, suggesting a shared inflammatory mechanism rather than occult malignancy (n=882 across 7 groups) [cite:@curtis2025fragsig]
+- Gallbladder cancer: in a pilot of 67 archived EDTA plasma samples at 2-4x WGS (43 cases, 11 with gallstones, 13 controls), a leave-one-out logistic regression on ichorCNA and Fragle tumor fraction, motif diversity score, one DELFI principal component, and three Griffin principal components separated cancer from the combined non-cancer group with AUC 0.852 (95% CI 0.752-0.951); short-fragment percentage, DELFI score, and motif diversity rose with stage, and the gallstone group showed no clear shift [cite:@daniels2026gallbladder]
 - [[id:304d4d4f-8f24-49f1-8718-9490ae40c335][Multi-cancer early detection]]
 - [[id:de9c6398-4ffe-48bf-9ef9-31028edf9873][cfDNA fragment end motif analysis]]
 - [[id:368e3f72-f8d3-475c-ad84-782993f8a6f6][Early cancer detection in Li-Fraumeni with cfDNA]]
 - [[id:434f2b3a-cd86-4d1a-955d-b84e98005a71][cfDNA feature integration]]
 - [[id:fb9de1ff-9a15-46e9-a042-924a8182b0b4][Screening and early cancer detection (science)]]
 - [[id:47c4ed56-1dea-48dc-bb25-ddbb0a4cd359][cfDNA tissue of origin discovery]]
+- [[id:68750ce3-8ed8-4529-884a-f2f8c8b9604f][cfDNA copy number disease applications]]
 **** cfDNA from patient derived xenograft (PDX) models
 :PROPERTIES:
 :ID:       2e475e89-40a2-4359-903d-6e590f4ab8a0
@@ -4972,8 +5004,10 @@ https://www.pnas.org/doi/abs/10.1073/pnas.1519286113
 - Gene body region-level fragmentomic features (PN spacing, fragment length diversity) contribute as much as promoter features to cfDNA-based expression prediction; SHAP analysis shows increased PN spacing in gene body reflects sparser nucleosome positioning during active transcription, while previous studies focused almost exclusively on TSS [cite:@patton2026triton]
 - WGS-only expression inference tuned against matched tumor RNA-seq: the nucleosome-depleted window that best tracks expression is -250/+200 bp around the TSS, between the windows Ulz used; 10x coverage beats 7x, 5x, 3x, and 1x with a sharp drop below 5x; dividing the NDR count by flanking 1-3 kb coverage as a local copy-number offset adds concordance only at 5x and above (p < 0.003). H3K4me3 cfChIP-seq at the same TSSs outperformed the fragmentomic estimate in every sample (p = 1.5e-5), WGS keeping an edge only for very low expressers [cite:@chandrananda2026sniper]
 - Bioinformatics pipeline inferring TF accessibility from cfDNA fragmentation patterns across >1,000 WGS samples; patient-specific TF activity profiles distinguish cancer subtypes and predict treatment response without requiring tumor tissue [cite:@ulz2019]
+- Griffin coverage at 270 transcription factors (30,000 sites each) in hepatopancreatobiliary cancer plasma: AP-1 factors (JUN, ATF1, ATF2) were among the 25 most accessible in several cancers, the most accessible factor differed by cancer (ETV2 in gallbladder, ZNF146 in liver, ZSCAN16 in pancreatic, ZNF384 in other biliary tract cancer), and ESR1 and ESR2 sites were more accessible in gallbladder cancer than in non-cancer samples [cite:@daniels2026gallbladder]
 - OCRDetector: detecting open chromatin regions from whole-genome cfDNA sequencing data [cite:@wang2021ocr]
 - Cell-type-specific TF expression reference: Tabula Sapiens 2.0 maps transcripts of nearly all human transcription factors across 701 cell-type by tissue populations, with 890 TFs showing cell-type-specific expression, giving putative cell-type specificity for nearly every human TF [cite:@jones2026tabulasapiens]
+- [[id:0f3916db-6545-439f-a6ee-f529ec53c48c][Transcription factor binding]]
 ***** Tools and resources
 :PROPERTIES:
 :ID:       7824dc00-ce55-4c3f-8da3-8e3d187a0cdd
@@ -5300,6 +5334,7 @@ bwa index -p $2 -a bwtsw $3
   - [[id:79dfda7e-8b6d-45c7-88d5-804979155763][cfDNA methylation]]
   - [[id:9a4febeb-30b1-4a91-bf4b-b2ccff0c2f89][Conversion artifacts]]
   - [[id:67251de4-3c85-4ba5-b5e5-6efefcd8961d][WGS cfDNA methods]]
+  - [[id:d2ddd3bf-cb2d-4a2e-bbce-a85effa0b548][Long-read methylation analysis]]
   - Bisulfite treatment damages cfDNA fragment ends, producing an artificial double peak at 150 and 167 bp in mononucleosomal fragment size distributions. PE read merging (BBMerge) before alignment eliminates this artifact by reconstructing true fragment boundaries; adopted as standard for all BS-treated cfDNA samples at a ~5% net loss of usable reads. Not applicable to EM-seq (enzymatic conversion does not damage fragment ends the same way) [cite:@cheng2024sscfdna]
 
 
@@ -5938,6 +5973,8 @@ Sources: Nuttall et al. 2025 (Clin Epigenetics); De Abreu et al. 2025 (Epigeneti
 - [[id:9b411384-3c84-4984-815a-363767cb43b3][Galleri trials (PATHFINDER, NHS-Galleri)]]
 - [[id:41cae00a-ee27-4f42-9e34-3215a5ae5f5c][Scope of hypermethylation: genome-wide vs Polycomb-specific]]
 - [[id:1a63acc7-af92-4060-be2d-8363465f7241][Tomczak 2024 — first plasma cfDNA methylation classifier for MPNST in NF1]]
+- [[id:434f2b3a-cd86-4d1a-955d-b84e98005a71][cfDNA feature integration]]
+- [[id:21d876e8-8646-4773-91c1-c4385c3218c7][cfDNA copy number calling and CNA-based tumor fraction]]
 - Prognosis rather than detection: targeted cfDNA methylation sequencing in 96 prostate cancer patients found 77 methylation haplotype blocks differing from organ-confined disease to mCRPC; a 20-block risk score combined with clinical variables and ctDNA fraction predicted mCRPC survival (AUC 0.99 at 6 months, 0.84 at 1 year, 0.82 at 2 years) [cite:@wong2025].
 ***** Conversion artifacts
 :PROPERTIES:
@@ -7143,6 +7180,7 @@ https://www.reddit.com/r/bioinformatics/comments/1g1j4os/complete_machine_learni
 - Coding agents produced usable scientific software when the output could be checked against an external reference, such as byte-identical output, predictions from released model weights, or an existing test suite (eight case studies, including a Rust rewrite of the STAR aligner at 99.8% read-level parity). Agent reports of completion were not reliable evidence. Synthetic test data missed edge cases that real data exposed, and in one study the validation harness itself held the error. The results are contributor-reported and were not independently reproduced [cite:@li2026agentic].
 - The rewrites.bio principles ask that an AI-assisted rewrite of a bioinformatics tool credit the original authors, reproduce the original outputs exactly with any output-changing optimization opt-in, be benchmarked on real data against a named upstream version, disclose AI authorship and how correctness was checked, and be maintained after release. A bug found during a rewrite is confirmed manually with the original tool before it is reported upstream. [[https://seqera.io/blog/rewrites-bio/][Ewels 2026, Seqera]] [[file:~/personal/personal_reading/seqera-rewrites-bio-principles-for-ai-assisted-modernization-of-4983ae47.pdf][pdf]]
 - When a repository's instruction file disagreed with its code, Claude Code and Codex CLI followed the code in 4.2% of choices, and one added instruction sentence raised that share to 91.4% (40 Python projects, 320 runs). These figures come from the abstract, and the full text was not read. [[https://arxiv.org/abs/2610.30571][Xu & Wu 2026, arXiv 2610.30571]]
+- Quake gives AI-written analysis code as an example of delegation that works only when the scientist has written such code by hand: a model writes analysis code that silently drops zero-count cells, and the user catches it because they know that failure mode [cite:@quake2026picasso]. He compares the risk to aviation, where automated cockpits let manual skills decay unnoticed until automation disengaged, and the industry's response after Air France 447 was mandated manual flying practice rather than removing automation.
 - Related: [[id:1adb7f88-4720-4f1c-bb41-c2923768c6a7][Large language models LLMs]] (BioMysteryBench, Claude on bioinformatics analysis tasks), [[id:271b4d5f-727e-496e-b835-8fe9f8655655][Bioinformatics pipeline]] (pipeline repository module), [[id:eaa783cb-9d06-4763-9a28-b5cfe6c99825][Bioinformatics pipelines and project management and code]], and [[id:146f3266-f634-4728-8172-9ae8b459d0c7][Snakemake Style Guide and Good Practices]]
 - [2026-10-18 Sun] Claude session "afternoon-closeout-oct18": [[elisp:(start-process "claude-resume" nil (expand-file-name "~/.claude/bin/claude-resume") "c4c74f0c-60e4-4baa-866e-8844182e1632" "/home/jeszyman/repos/org")][resume]]
 *** Basic and generalized massively parallel sequencing methods
@@ -10863,6 +10901,7 @@ https://www.google.com/search?q=ichorcna&sxsrf=ALeKk02zeu_rSdEZVMYYCyip37Gt2XFzE
 - [[id:434f2b3a-cd86-4d1a-955d-b84e98005a71][cfDNA feature integration]]
 - [[id:cc3e4b92-308d-4323-b18e-1cd07fd6bc32][Molecular assay validation]]
 - [[id:290d7be0-d47b-4055-9180-373ed6f3fce5][Copy-neutral loss of heterozygosity]]
+- [[id:4ae48ff0-9799-47f6-80ac-7332e911a133][cfDNA copy number tools and algorithms]]
 **** INTEGRATE                                                      :biotool:
 :PROPERTIES:
 :use: detect rna fusions
@@ -11313,6 +11352,18 @@ This is what the chr8-amp-detect 450M re-run uses: see =~/repos/nf1-mouse/dev/ch
 :PROPERTIES:
 :ID:       723ab6ce-97c4-464b-ab7e-232379ff6ed8
 :END:
+**** Somalier                                                       :biotool:
+:PROPERTIES:
+:ID:       861f5446-6a54-44a8-8aa3-44ac896c62fc
+:END:
+
+- [[https://github.com/brentp/somalier][Somalier]] tests whether two sequencing libraries come from one person by comparing their genotypes at common SNPs, read directly from the BAM files ([[https://doi.org/10.1186/s13073-020-00761-2][Pedersen 2020]]).
+- Relatedness is 2 × (sites heterozygous in both libraries − 2 × opposite homozygotes) ÷ (heterozygous calls in library 1 + heterozygous calls in library 2). Two libraries from one person score near 1, first-degree relatives score near 0.5, and unrelated people score near or below 0.
+- In the 29,087 pairs of prostate EM-seq libraries with at least 100 shared sites, pairs from one person scored 0.959 or higher and pairs from two people scored 0.286 or lower ([[id:d9a00e35-8225-40bc-85b4-9b6a8c77f403][Prostate cancer plasma on rmeth]]).
+- A relatedness score that rests on few sites does not show identity. NH12, a library that failed conversion, scored 1.000 against 27 other libraries on 4 or fewer shared sites each.
+- EM-seq and bisulfite conversion imitate C/T and G/A SNPs, so identity on converted libraries is scored at transversion sites. The paper states that reference cytosines were excluded to allow use on bisulfite data, but 13,214 of the 17,766 sites in the hg38 site file are transitions. Removing the transitions leaves 4,552 sites.
+- Homozygous concordance replaces relatedness for tumors with severe loss of heterozygosity, which removes many of the heterozygous calls that relatedness depends on ([[https://doi.org/10.1186/s13073-020-00761-2][Pedersen 2020]]).
+- The plan for the EM-seq pipeline is [[id:592d6186-5eb4-4df3-8553-19a6e1bcc935][Sample identity check from SNP genotypes]], and [[file:~/meetings/chaudhuri-bioinfo-huddle/2027-01-06-sample-identity.html][Checking sample identity with SNPs]] works through the method on the prostate libraries.
 **** SRA toolkit                                                    :biotool:
 :PROPERTIES:
 :ID:       43142b0d-ad38-450d-bdf4-da1f3a17ac79
